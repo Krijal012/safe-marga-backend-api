@@ -1,1 +1,5 @@
-export class User {}
+export class User {
+    fullName: string;
+    email: string;
+    password: string;
+}
