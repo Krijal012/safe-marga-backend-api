@@ -4,10 +4,13 @@ import {
     IsEmail,
     Matches,
     MinLength,
-    MaxLength
+    MaxLength,
+    validate,
+    Validate
 } from 'class-validator';
 
 import { Expose } from 'class-transformer';
+import { MatchPassword } from '../validators/match-password.validator.js';
 
 export class CreateUserDto {
 
@@ -27,6 +30,13 @@ export class CreateUserDto {
 
     @IsString()
     @IsNotEmpty()
+    @Matches(/^(\+977|977)?9[78]\d{8}$/, {
+    message: 'Please enter a valid Nepal mobile number',
+    })
+    phoneNumber: string;
+
+    @IsString()
+    @IsNotEmpty()
     @MinLength(8)
     @MaxLength(32)
     @Matches(/[A-Z]/, {
@@ -43,4 +53,9 @@ export class CreateUserDto {
     })
     @Expose()
     password: string;
+
+    @IsString()
+    @IsNotEmpty()
+    @Validate(MatchPassword)
+    confirmPassword: string;
 }
