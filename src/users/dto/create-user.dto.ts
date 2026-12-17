@@ -7,6 +7,8 @@ import {
     MaxLength
 } from 'class-validator';
 
+import { Expose } from 'class-transformer';
+
 export class CreateUserDto {
 
     @IsString()
@@ -14,11 +16,13 @@ export class CreateUserDto {
     @Matches(/.*\S.*/, {
         message: "Full name cannot contain only whitespace",
     })
+    @Expose()
     fullName: string;
 
     @IsString()
     @IsNotEmpty()
     @IsEmail()
+    @Expose()
     email: string;
 
     @IsString()
@@ -37,5 +41,6 @@ export class CreateUserDto {
     @Matches(/[^A-Za-z0-9\s]/, {
     message: "Password must contain at least one special character",
     })
+    @Expose()
     password: string;
 }
