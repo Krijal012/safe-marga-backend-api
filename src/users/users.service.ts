@@ -1,9 +1,28 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 
 @Injectable()
 export class UsersService {
+
+  // Temp Sample Users
+  private users = [
+    {
+      id: 1,
+      fullName: 'Alex Smith',
+      email: 'alex@example.com',
+    },
+    {
+      id: 2,
+      fullName: 'Sam Lee',
+      email: 'sam@example.com',
+    },
+  ];
+
   create(createUserDto: CreateUserDto) {
     return 'This action adds a new user';
   }
@@ -12,8 +31,26 @@ export class UsersService {
     return `This action returns all users`;
   }
 
+  register(createUserDto: CreateUserDto){
+    const existingUser = this.users.find(
+      (user) => user.email === createUserDto.email
+    );
+
+    if(existingUser){
+      throw new ConflictException('Email already exists');
+    }
+
+    return 'User registered successfully';
+  }
+
   findOne(id: number) {
-    return `This action returns a #${id} user`;
+    const user = this.users.find((user) => user.id === id);
+
+    if(!user){
+      throw new NotFoundException('User not found');
+    }
+
+    return user;
   }
 
   update(id: number, updateUserDto: UpdateUserDto) {

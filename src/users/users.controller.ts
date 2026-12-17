@@ -9,7 +9,7 @@ export class UsersController {
 
   @Post('register')
   register(@Body() createUserDto: CreateUserDto) {
-    return createUserDto;
+    return this.usersService.register(createUserDto);
   }
 
   @Get()
