@@ -19,7 +19,11 @@ export class UsersService {
   ) {}
 
   // CRUD Operations
+
   async createUser(createUserDto: CreateUserDto){
+    
+    await this.checkDuplicateUser(createUserDto);
+
     const hashedPassword = await bcrypt.hash(
       createUserDto.password, 12
     );
@@ -54,6 +58,27 @@ export class UsersService {
       email: email,
     });
     return user;
+  }
+
+  async checkDuplicateUser(createUserDto: CreateUserDto){
+
+    const existingEmail = await this.findUserByEmail(
+      createUserDto.email
+    );
+
+    if(existingEmail){
+      throw new ConflictException('Email already exists');
+    }
+
+    const existingPhone = await this.userModel.findOne({
+      phoneNumber: createUserDto.phoneNumber,
+    });
+
+    if(existingPhone){
+      throw new ConflictException('Phone number already exists')
+    }
+
+    return true;
   }
 
   async findUserById(id: string){
