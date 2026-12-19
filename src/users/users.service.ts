@@ -18,6 +18,49 @@ export class UsersService {
     private userModel: Model<UserDocument>,
   ) {}
 
+  // CRUD Operations
+  async createUser(createUserDto: CreateUserDto){
+    const newUser = await this.userModel.create({
+      fullName: createUserDto.fullName,
+      email: createUserDto.email,
+      phoneNumber: createUserDto.phoneNumber,
+      password: createUserDto.password
+    });
+    return newUser;
+  }
+
+  async findAllUsers(){
+    const users = await this.userModel.find();
+    return users;
+  }
+
+  async findUserByEmail(email: string){
+    const user = await this.userModel.findOne({
+      email: email,
+    });
+    return user;
+  }
+
+  async findUserById(id: string){
+    const userById = await this.userModel.findById({id});
+    return userById;
+  }
+
+  async updateUser(id: string, updateData: any) {
+    const updatedUser = await this.userModel.findByIdAndUpdate(
+      id,
+      updateData,
+      { new: true } //updated document
+    );
+
+    return updatedUser;
+  }
+
+  async deleteUser(id: string){
+    const deletedUser = await this.userModel.findByIdAndDelete(id)
+    return deletedUser
+  }
+
   // Temp Sample Users
   private users = [
     {
