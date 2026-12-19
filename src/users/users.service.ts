@@ -8,7 +8,7 @@ import { UpdateUserDto } from './dto/update-user.dto.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { User, UserDocument } from './entities/user.entity.js';
-
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class UsersService {
@@ -20,13 +20,28 @@ export class UsersService {
 
   // CRUD Operations
   async createUser(createUserDto: CreateUserDto){
+    const hashedPassword = await bcrypt.hash(
+      createUserDto.password, 12
+    );
+
     const newUser = await this.userModel.create({
       fullName: createUserDto.fullName,
       email: createUserDto.email,
       phoneNumber: createUserDto.phoneNumber,
-      password: createUserDto.password
+      password: hashedPassword,
     });
-    return newUser;
+
+    const safeUser = {
+      id: newUser._id,
+      fullName: newUser.fullName,
+      email: newUser.email,
+      phoneNumber: newUser.phoneNumber,
+    }
+
+    return {
+      message: 'User registered successfully',
+      user: safeUser,
+    };
   }
 
   async findAllUsers(){
@@ -42,7 +57,7 @@ export class UsersService {
   }
 
   async findUserById(id: string){
-    const userById = await this.userModel.findById({id});
+    const userById = await this.userModel.findById(id);
     return userById;
   }
 
