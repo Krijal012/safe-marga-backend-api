@@ -33,8 +33,8 @@ export class User {
 
     @Prop({
         required: true,
-        minlength: 8,
-        maxlength: 32,
+        minlength: 60,
+        maxlength: 60,
         select: false
     })
     password: string;

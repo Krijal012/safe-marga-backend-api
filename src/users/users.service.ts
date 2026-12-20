@@ -1,14 +1,14 @@
 import {
   Injectable,
-  NotFoundException,
-  ConflictException
+  ConflictException,
+  NotFoundException
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
-import { UpdateUserDto } from './dto/update-user.dto.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { User, UserDocument } from './entities/user.entity.js';
 import * as bcrypt from 'bcryptjs';
+import { UpdateUserDto } from './dto/update-user.dto.js';
 
 @Injectable()
 export class UsersService {
@@ -19,13 +19,14 @@ export class UsersService {
   ) {}
 
   // CRUD Operations
+  async createUser(createUserDto: CreateUserDto) {
 
-  async createUser(createUserDto: CreateUserDto){
-    
-    await this.checkDuplicateUser(createUserDto);
+  await this.checkDuplicateUser(createUserDto);
 
+  try {
     const hashedPassword = await bcrypt.hash(
-      createUserDto.password, 12
+      createUserDto.password,
+      12
     );
 
     const newUser = await this.userModel.create({
@@ -35,22 +36,38 @@ export class UsersService {
       password: hashedPassword,
     });
 
-    const safeUser = {
+    const responseUser = {
       id: newUser._id,
       fullName: newUser.fullName,
       email: newUser.email,
       phoneNumber: newUser.phoneNumber,
-    }
+      password: hashedPassword,
+    };
 
     return {
       message: 'User registered successfully',
-      user: safeUser,
+      user: responseUser,
     };
+
+  } catch (error: any) {
+
+    if (error.code === 11000) {
+      throw new ConflictException(
+        'Email or phone number already exists'
+      );
+    }
+
+    throw error;
   }
+}
 
   async findAllUsers(){
     const users = await this.userModel.find();
-    return users;
+    return {
+      message: 'Users retrieved successfully',
+      count: users.length,
+      data: users,
+    }
   }
 
   async findUserByEmail(email: string){
@@ -82,74 +99,51 @@ export class UsersService {
   }
 
   async findUserById(id: string){
-    const userById = await this.userModel.findById(id);
-    return userById;
-  }
-
-  async updateUser(id: string, updateData: any) {
-    const updatedUser = await this.userModel.findByIdAndUpdate(
-      id,
-      updateData,
-      { new: true } //updated document
-    );
-
-    return updatedUser;
-  }
-
-  async deleteUser(id: string){
-    const deletedUser = await this.userModel.findByIdAndDelete(id)
-    return deletedUser
-  }
-
-  // Temp Sample Users
-  private users = [
-    {
-      id: 1,
-      fullName: 'Alex Smith',
-      email: 'alex@example.com',
-    },
-    {
-      id: 2,
-      fullName: 'Sam Lee',
-      email: 'sam@example.com',
-    },
-  ];
-
-  create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
-  }
-
-  findAll() {
-    return `This action returns all users`;
-  }
-
-  register(createUserDto: CreateUserDto){
-    const existingUser = this.users.find(
-      (user) => user.email === createUserDto.email
-    );
-
-    if(existingUser){
-      throw new ConflictException('Email already exists');
-    }
-
-    return 'User registered successfully';
-  }
-
-  findOne(id: number) {
-    const user = this.users.find((user) => user.id === id);
+    const user = await this.userModel.findById(id);
 
     if(!user){
       throw new NotFoundException('User not found');
     }
-
-    return user;
+    return{
+      message: 'User retreieved successfully',
+      data: user,
+    }
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+  async updateUser(id: string, updateData: UpdateUserDto) {
+    const updatedUser = await this.userModel.findByIdAndUpdate(
+      id,
+      updateData,
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!updatedUser) {
+      throw new NotFoundException('User not found');
+    }
+
+    return {
+      message: 'User updated successfully',
+      data: updatedUser,
+    };
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+  async deleteUser(id: string) {
+  const deletedUser = await this.userModel.findByIdAndDelete(id);
+
+  if (!deletedUser) {
+    throw new NotFoundException('User not found');
   }
+
+  return {
+    message: 'User deleted successfully',
+    data: {
+      id: deletedUser._id,
+      fullName: deletedUser.fullName,
+      email: deletedUser.email,
+    },
+  };
+}
 }
